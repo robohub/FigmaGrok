@@ -1,0 +1,15 @@
+{
+  "name": "grok",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "turbo run dev --filter=demo",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "preview": "turbo run preview --filter=demo"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4"
+  }
+}

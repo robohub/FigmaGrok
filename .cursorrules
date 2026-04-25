@@ -1,0 +1,31 @@
+# Grok Editor Project Rules (Cursor / Composer auto-loads this)
+
+## IMPORTANT — AI Session Context
+- Always start by reading the latest **GROK_CONTEXT.md** (it contains current phase, status, what’s done, next steps, and open notes).
+- When the user pastes GROK_CONTEXT.md at the start of a chat, treat it as ground truth.
+- Keep responses focused on the current phase.
+- Never introduce `any`, `as any`, or type escapes.
+- All mutations must go through the Command pattern (src/core/commands).
+- Maintain strict separation: core/ (pure logic), store/, canvas/ (Konva sync), app/ (React shell).
+
+## Core Architecture Rules
+- This is a production-grade mini-Figma clone. Never stub core features.
+- Use discriminated unions for all node types (src/core/types.ts).
+- Zustand + Immer only for state.
+- Geometry and commands must be unit-testable and pure where possible.
+- Brand is "Grok" everywhere (title, header, etc.).
+- Performance target: 60fps with 1000+ objects.
+- Command pattern for all mutations → perfect undo/redo.
+
+## Code Quality Rules
+- Strict TypeScript, no `any`, no `as unknown as`.
+- No god files, no copy-paste.
+- Tailwind + lucide-react for UI.
+- Keep files small and focused.
+
+## Workflow for AI Collaboration
+- When user says "Phase X — go", deliver complete, ready-to-paste files.
+- After each phase, update GROK_CONTEXT.md and PROGRESS.md.
+- Be honest in README about any cut features.
+
+This file is auto-loaded by Cursor/Composer on every new chat.
