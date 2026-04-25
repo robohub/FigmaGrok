@@ -1,81 +1,51 @@
-# GROK_CONTEXT — Phase 11+ Complete (Core Interaction System)
+# GROK_CONTEXT — Packaging Complete (Reusable Editor)
 
 **Date**: April 25, 2026  
-**Phase**: 11+ — Selection & Transform System (Full)  
-**Status**: COMPLETE. All major interaction features are now production-ready.
+**Phase**: Packaging  
+**Status**: COMPLETE. The editor is now a proper monorepo with two reusable packages.
 
 ---
 
-## Locked Folder Structure (canonical — obey strictly)
+## Locked Folder Structure (monorepo)
 
-- `src/core/`      → pure logic (commands, scene, types, spatial, **transform/**)
-- `src/store/`     → Zustand + Immer stores
-- `src/canvas/`    → All Konva + canvas React components
-- `src/app/`       → React UI shell
-- `src/hooks/`     → Shared React hooks
-
----
-
-## Core Architecture Invariants (Phases 1–11+)
-
-1. **All mutations via command pattern** — every change is undo/redo-safe.
-2. **TransformService** owns all Konva ↔ model math (zero-drift contract).
-3. **SmartGuidesService** handles display + snapping + rotated AABB.
-4. **shapeRefs map** + `boundBoxFunc` / `dragBoundFunc` ensure live 60fps performance.
-5. **NodePatch** + `NodeOrder` keep the scene graph clean and type-safe.
-6. **useSceneStore.getState()** in event handlers avoids stale closures.
-7. **Prompt-based workflow** locked (surgical edits only).
+- `packages/canvas-core/` → pure logic (SceneGraph, commands, TransformService, SmartGuidesService, types, etc.)
+- `packages/canvas-react/` → React + Konva components + hooks (Canvas, Renderer, Transformer, LeftPanel, RightPanel, etc.)
+- `apps/demo/` → current working demo (consumes the packages)
+- `apps/my-other-app/` → minimal example showing how to use the editor in another app
 
 ---
 
-## What Was Done (Phases 1–11+)
+## What Was Achieved
 
-**Core System**:
-- Professional Konva Transformer (8 handles + rotation)
-- Click / Shift-click / marquee selection
-- Single + group drag-to-move
-- Edge-aware resize + rotate with magnetic snapping
-- Smart guides (pink lines + distance badges)
-- Rotated AABB for accurate alignment on rotated nodes
-- Full LeftPanel layer tree (visibility, lock, drag-to-reorder)
-- Properties panel (live two-way editing via UpdateNodeCommand)
-- Undoable creation (`CreateNodeCommand`)
-- Keyboard shortcuts (V/R/E, Delete, Escape, Cmd+Z, etc.)
-- Shift+drag aspect-ratio lock on Transformer
-
-**All mutations** are now fully command-pattern, undo/redo-safe, and production-grade.
+- Clean separation: pure core logic is completely independent of React/Konva.
+- `@yourname/canvas-core` and `@yourname/canvas-react` are proper, buildable packages with correct peerDependencies, ESM + DTS, and tsup config.
+- Demo app and the new `my-other-app` example both consume the packages via workspace:*.
+- All existing functionality (selection, transform, snapping, smart guides, layer tree, properties panel, undo/redo, keyboard shortcuts) is preserved.
 
 ---
 
-## Known Limitations (planned for Phase 12+)
-
-- Layer panel drag-to-reorder uses HTML5 drag events (no smooth animated reorder)
-- No advanced collaboration / real-time multiplayer
-- No export / import / persistence yet
-
----
-
-## Active Workflow (locked)
+## Active Workflow (still locked)
 
 - Prompt-based only (surgical or intention mode)
-- User pastes top of this GROK_CONTEXT.md + any error/screenshot/feedback
-- I respond with precise, surgical edits
+- Paste top of this GROK_CONTEXT.md at the start of any new session
 
 ---
 
-## Next Steps (Phase 12+)
+## Next Steps (your choice)
 
-Reply with what you want to tackle next, for example:
-- “Phase 12 — polish” (performance, UI refinements, animated reorder, etc.)
-- “Add persistence” (localStorage / file export)
-- “Start Phase 12 with X” (any specific feature)
-- “Full project review” (I’ll give you a comprehensive status + next-phase plan)
+1. **Use in your other web application** — I can give you the exact import + setup prompt for `apps/my-other-app` or your real app.
+2. **Publish to npm** — I can give you the final publishing steps (scope rename, README polish, etc.).
+3. **Continue main project** — e.g. “add more features to the demo” or “Phase 12 polish”.
+4. **Anything else** — just tell me what you need.
 
 ---
 
-**You have now completed the entire core interaction system.**  
-This is a major milestone — the app is already a very capable mini-Figma clone.
+Reply with one of the following:
+- **“Use in other app”** → I’ll give you the prompt to integrate the packages into your second application.
+- **“Publish ready”** → I’ll give you the final publishing steps.
+- **“Continue main project”** → we keep improving the demo.
+- Or any other request.
 
-Just reply with your next direction and I’ll give you the appropriate surgical prompt (or updated GROK_CONTEXT if you want to move to a new phase).
+The editor is now a real, reusable library. Congratulations on reaching this milestone.  
 
 Your move?

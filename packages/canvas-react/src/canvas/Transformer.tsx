@@ -3,15 +3,17 @@ import { Transformer as KonvaTransformer } from 'react-konva'
 import Konva from 'konva'
 import { useSceneStore } from '../store/useSceneStore'
 import { useGuidesStore } from '../store/useGuidesStore'
-import { TransformCommand } from '../core/commands/TransformCommand'
-import { TransformService } from '../core/transform/TransformService'
-import { SmartGuidesService, nodeAABB, rotatedAABB } from '../core/transform/SmartGuides'
-import type { TransformData } from '../core/commands/TransformCommand'
-import type {
-  RectSnapshot,
-  EllipseSnapshot,
-} from '../core/transform/TransformService'
-import type { AABB } from '../core/transform/SmartGuides'
+import {
+  SmartGuidesService,
+  TransformCommand,
+  TransformService,
+  nodeAABB,
+  rotatedAABB,
+  type AABB,
+  type EllipseSnapshot,
+  type RectSnapshot,
+  type TransformData,
+} from '@yourname/canvas-core'
 
 interface TransformerLayerProps {
   selectedIds: string[]
@@ -90,19 +92,6 @@ export function TransformerLayer({
   }, [selectedIds, shapeRefs])
 
   // ── boundBoxFunc: edge-aware resize snap to nearest smart guide ──────────────
-  //
-  // Called by Konva on every handle-drag BEFORE the transform is applied.
-  // We detect which edge is moving by comparing oldBox vs newBox, then snap
-  // ONLY that edge — keeping the opposite (fixed) edge exactly in place.
-  //
-  //   Right handle moves  → snap right edge  → adjust width only
-  //   Left handle moves   → snap left edge   → adjust x AND width
-  //   Bottom handle moves → snap bottom edge → adjust height only
-  //   Top handle moves    → snap top edge    → adjust y AND height
-  //   Corner handles: both axes treated independently using the rules above.
-  //
-  // Rotation snap is handled by the native `rotationSnaps` prop; boundBoxFunc
-  // is a no-op when only rotation changes (no width/height delta).
   const handleBoundBox = useCallback(
     (oldBox: KonvaBox, newBox: KonvaBox): KonvaBox => {
       const isResizing =
@@ -114,8 +103,6 @@ export function TransformerLayer({
       const { scene } = useSceneStore.getState()
       const selectedSet = new Set(selectedIds)
 
-      // Collect reference edge / centre values from non-selected visible nodes.
-      // Use rotated envelopes so snap targets align with actual visual edges.
       const refXs: number[] = []
       const refYs: number[] = []
       for (const n of Object.values(scene.nodes)) {
@@ -129,7 +116,6 @@ export function TransformerLayer({
 
       const result = { ...newBox }
 
-      // Determine which edges moved (use 0.1 px epsilon to avoid float noise).
       const leftMoved = Math.abs(newBox.x - oldBox.x) > 0.1
       const rightEdgeMoved =
         Math.abs(newBox.x + newBox.width - (oldBox.x + oldBox.width)) > 0.1
@@ -137,25 +123,19 @@ export function TransformerLayer({
       const bottomEdgeMoved =
         Math.abs(newBox.y + newBox.height - (oldBox.y + oldBox.height)) > 0.1
 
-      // ── X axis ────────────────────────────────────────────────────────────
       if (rightEdgeMoved && !leftMoved) {
-        // Right handle: snap right edge, keep left edge fixed → adjust width.
         const snap = SmartGuidesService.snapEdge(result.x + result.width, refXs)
         result.width = Math.max(result.width + snap, 1)
       } else if (leftMoved && !rightEdgeMoved) {
-        // Left handle: snap left edge, keep right edge fixed → adjust x + width.
         const snap = SmartGuidesService.snapEdge(result.x, refXs)
         result.x += snap
         result.width = Math.max(result.width - snap, 1)
       }
 
-      // ── Y axis ────────────────────────────────────────────────────────────
       if (bottomEdgeMoved && !topMoved) {
-        // Bottom handle: snap bottom edge, keep top edge fixed → adjust height.
         const snap = SmartGuidesService.snapEdge(result.y + result.height, refYs)
         result.height = Math.max(result.height + snap, 1)
       } else if (topMoved && !bottomEdgeMoved) {
-        // Top handle: snap top edge, keep bottom edge fixed → adjust y + height.
         const snap = SmartGuidesService.snapEdge(result.y, refYs)
         result.y += snap
         result.height = Math.max(result.height - snap, 1)
@@ -166,7 +146,6 @@ export function TransformerLayer({
     [selectedIds],
   )
 
-  // ── Transform (live): compute smart guides from the transformer bounding box ─
   const handleTransform = useCallback(() => {
     const tr = trRef.current
     if (!tr || selectedIds.length === 0) return
@@ -174,8 +153,6 @@ export function TransformerLayer({
     const { scene } = useSceneStore.getState()
     const selectedSet = new Set(selectedIds)
 
-    // Compute the live AABB as the union of each selected shape's current Konva state.
-    // Reading per-shape is more accurate than getClientRect() when shapes are rotated.
     let minX = Infinity
     let minY = Infinity
     let maxX = -Infinity
@@ -186,22 +163,18 @@ export function TransformerLayer({
       const modelNode = scene.nodes[id]
       if (!konvaNode || !modelNode) continue
 
-      // Compute the rotated envelope from live Konva values so guides track the
-      // actual visual bounding box even during mid-rotation transforms.
       let aabb: AABB
       if (modelNode.type === 'ellipse' && konvaNode instanceof Konva.Ellipse) {
         const rx = konvaNode.radiusX() * konvaNode.scaleX()
         const ry = konvaNode.radiusY() * konvaNode.scaleY()
         const cx = konvaNode.x()
         const cy = konvaNode.y()
-        // Ellipse rotates around its center — pivot = (cx, cy)
         aabb = rotatedAABB(cx - rx, cy - ry, rx * 2, ry * 2, konvaNode.rotation(), cx, cy)
       } else {
         const kx = konvaNode.x()
         const ky = konvaNode.y()
         const kw = konvaNode.width() * konvaNode.scaleX()
         const kh = konvaNode.height() * konvaNode.scaleY()
-        // Rect rotates around its top-left corner — pivot = (kx, ky)
         aabb = rotatedAABB(kx, ky, kw, kh, konvaNode.rotation(), kx, ky)
       }
 
@@ -224,9 +197,7 @@ export function TransformerLayer({
     useGuidesStore.getState().setGuides(SmartGuidesService.compute(active, others))
   }, [selectedIds, shapeRefs])
 
-  // ── Transform end: bake scale + dispatch command ──────────────────────────
   const handleTransformEnd = useCallback(() => {
-    // Clear guides as soon as the user releases.
     useGuidesStore.getState().setGuides(null)
 
     const { scene, executeCommand } = useSceneStore.getState()
@@ -238,7 +209,6 @@ export function TransformerLayer({
       if (!konvaNode || !node) continue
 
       if (node.type === 'ellipse' && konvaNode instanceof Konva.Ellipse) {
-        // ── Ellipse: center-origin, uses radiusX / radiusY ─────────────────
         const snap: EllipseSnapshot = {
           x: konvaNode.x(),
           y: konvaNode.y(),
@@ -249,14 +219,12 @@ export function TransformerLayer({
           rotation: konvaNode.rotation(),
         }
         const baked = TransformService.ellipseTransformEnd(node, snap)
-        // Bake scale into radii, reset scale to 1 — prevents drift on re-render.
         konvaNode.scaleX(1)
         konvaNode.scaleY(1)
         konvaNode.radiusX(baked.radiusX)
         konvaNode.radiusY(baked.radiusY)
         transforms.push(baked.data)
       } else {
-        // ── Rect / Frame / everything else: top-left origin ─────────────────
         const snap: RectSnapshot = {
           x: konvaNode.x(),
           y: konvaNode.y(),
@@ -267,7 +235,6 @@ export function TransformerLayer({
           rotation: konvaNode.rotation(),
         }
         const baked = TransformService.rectTransformEnd(node, snap)
-        // Bake scale into width/height, reset scale to 1.
         konvaNode.scaleX(1)
         konvaNode.scaleY(1)
         konvaNode.width(baked.width)
@@ -286,12 +253,9 @@ export function TransformerLayer({
       ref={trRef}
       onTransform={handleTransform}
       onTransformEnd={handleTransformEnd}
-      // Resize snap: constrain the box to the nearest smart guide within 6 px
       boundBoxFunc={handleBoundBox}
-      // Rotation snap: Konva-native snapping to every 5° within 5° tolerance
       rotationSnaps={ROTATION_SNAPS}
       rotationSnapTolerance={5}
-      // 8 handles
       enabledAnchors={[
         'top-left',
         'top-center',
@@ -303,7 +267,6 @@ export function TransformerLayer({
         'middle-left',
       ]}
       rotateEnabled
-      // Visual style
       anchorSize={8}
       anchorCornerRadius={2}
       anchorFill="#ffffff"
@@ -312,8 +275,6 @@ export function TransformerLayer({
       borderStroke="#0066ff"
       borderStrokeWidth={1.5}
       borderDash={[]}
-      // Initial value; Shift key listener above overrides this imperatively
-      // via trRef.current.keepRatio(true/false) without React re-renders.
       keepRatio={false}
     />
   )

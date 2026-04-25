@@ -5,7 +5,7 @@
  * transform) never trigger scene subscribers. Only SmartGuidesLayer reads this.
  */
 import { create } from 'zustand'
-import type { GuideSet } from '../core/transform/SmartGuides'
+import type { GuideSet } from '@yourname/canvas-core'
 
 interface GuidesState {
   guides: GuideSet | null

@@ -3,7 +3,17 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**", "build/**"],
+      "inputs": [
+        "src/**",
+        "tsup.config.ts",
+        "tsconfig.json",
+        "package.json",
+        "index.html",
+        "vite.config.ts",
+        "tailwind.config.js",
+        "postcss.config.js"
+      ]
     },
     "dev": {
       "cache": false,

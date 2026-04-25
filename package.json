@@ -3,11 +3,13 @@
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "scripts": {
-    "dev": "turbo run dev --filter=demo",
-    "build": "turbo run build",
-    "lint": "turbo run lint",
-    "type-check": "turbo run type-check",
-    "preview": "turbo run preview --filter=demo"
+    "dev": "npx pnpm@9.15.4 exec turbo run dev --filter=demo",
+    "dev:my-other-app": "npx pnpm@9.15.4 exec turbo run dev --filter=my-other-app",
+    "build": "npx pnpm@9.15.4 exec turbo run build",
+    "lint": "npx pnpm@9.15.4 exec turbo run lint",
+    "type-check": "npx pnpm@9.15.4 exec turbo run type-check",
+    "preview": "npx pnpm@9.15.4 exec turbo run preview --filter=demo",
+    "publish": "npx pnpm@9.15.4 exec turbo run build --filter='@yourname/canvas-core' --filter='@yourname/canvas-react'"
   },
   "devDependencies": {
     "turbo": "^2.4.4"

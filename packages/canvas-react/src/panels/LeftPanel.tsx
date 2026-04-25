@@ -12,8 +12,8 @@ import {
   Image,
   Minus,
 } from 'lucide-react'
-import { useSceneStore } from '../../store/useSceneStore'
-import type { NodeType } from '../../core/types'
+import { useSceneStore } from '../store/useSceneStore'
+import type { NodeType } from '@yourname/canvas-core'
 
 // ─── Per-node type icon ────────────────────────────────────────────────────────
 
@@ -172,7 +172,6 @@ export function LeftPanel() {
     const fromDisplay = draggingDisplayIndexRef.current
     if (fromDisplay === null || fromDisplay === targetDisplayIndex) return
 
-    // Convert display indices (0 = top / highest-z) → nodeOrder indices (0 = bottom / lowest-z).
     const len = useSceneStore.getState().scene.nodeOrder.length
     const fromNodeOrder = len - 1 - fromDisplay
     const toNodeOrder   = len - 1 - targetDisplayIndex
@@ -191,7 +190,6 @@ export function LeftPanel() {
 
   return (
     <div className="w-60 border-r border-zinc-800 bg-zinc-900 flex flex-col">
-      {/* Header */}
       <div className="px-3 py-2.5 border-b border-zinc-800 flex items-center justify-between">
         <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
           Layers
@@ -201,7 +199,6 @@ export function LeftPanel() {
         )}
       </div>
 
-      {/* Layer list */}
       <div className="flex-1 overflow-y-auto py-1">
         {totalCount === 0 ? (
           <p className="px-3 pt-4 text-xs text-zinc-600 text-center">

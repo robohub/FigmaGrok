@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ToolType } from '../core/tools/Tool'
+import type { ToolType } from '@yourname/canvas-core'
 
 interface ToolState {
   tool: ToolType

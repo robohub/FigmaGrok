@@ -5,11 +5,14 @@ import { shallow } from 'zustand/shallow'
 import { useSceneStore } from '../store/useSceneStore'
 import { useToolStore } from '../store/useToolStore'
 import { useGuidesStore } from '../store/useGuidesStore'
-import { TransformService } from '../core/transform/TransformService'
-import { TransformCommand } from '../core/commands/TransformCommand'
-import { SmartGuidesService, nodeAABB } from '../core/transform/SmartGuides'
-import type { TransformData } from '../core/commands/TransformCommand'
-import type { AABB } from '../core/transform/SmartGuides'
+import {
+  SmartGuidesService,
+  TransformCommand,
+  TransformService,
+  nodeAABB,
+  type AABB,
+  type TransformData,
+} from '@yourname/canvas-core'
 
 // ─── Drag state ───────────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSceneStore } from '../../store/useSceneStore'
-import type { Node, NodePatch } from '../../core/types'
+import { useSceneStore } from '../store/useSceneStore'
+import type { Node, NodePatch } from '@yourname/canvas-core'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -172,7 +172,6 @@ export function RightPanel() {
 
   const patch = (props: NodePatch) => updateNode(node.id, props)
 
-  // Shape-specific property presence checks
   const hasFill = 'fill' in node
   const hasStroke = 'stroke' in node
   const hasStrokeWidth = 'strokeWidth' in node
@@ -185,7 +184,6 @@ export function RightPanel() {
 
   return (
     <div className="w-64 border-l border-zinc-800 bg-zinc-900 flex flex-col shrink-0 overflow-y-auto">
-      {/* Header */}
       <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between shrink-0">
         <span className="text-sm font-medium tracking-tight">Properties</span>
         {isMulti && (
@@ -197,7 +195,6 @@ export function RightPanel() {
 
       <div className="flex-1 flex flex-col divide-y divide-zinc-800 text-sm">
 
-        {/* Node identity */}
         <div className="px-4 py-3 flex items-center gap-2 min-w-0">
           <span className="text-[10px] bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded capitalize shrink-0">
             {node.type}
@@ -205,7 +202,6 @@ export function RightPanel() {
           <span className="text-xs text-zinc-500 truncate">{node.name}</span>
         </div>
 
-        {/* Transform */}
         <div className="px-4 py-3 space-y-3">
           <Section label="Transform">
             <div className="grid grid-cols-2 gap-2">
@@ -232,7 +228,6 @@ export function RightPanel() {
           </Section>
         </div>
 
-        {/* Fill */}
         {hasFill && fill !== undefined && (
           <div className="px-4 py-3">
             <Section label="Fill">
@@ -241,7 +236,6 @@ export function RightPanel() {
           </div>
         )}
 
-        {/* Stroke */}
         {hasStroke && stroke !== undefined && strokeWidth !== undefined && (
           <div className="px-4 py-3 space-y-2">
             <Section label="Stroke">
@@ -257,7 +251,6 @@ export function RightPanel() {
           </div>
         )}
 
-        {/* Corner Radius (rectangles only) */}
         {hasCornerRadius && cornerRadius !== undefined && (
           <div className="px-4 py-3">
             <Section label="Appearance">

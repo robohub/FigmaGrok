@@ -1,11 +1,13 @@
-import { Canvas } from './canvas'
+import {
+  Canvas,
+  LeftPanel,
+  RightPanel,
+  useKeyboardShortcuts,
+  useToolStore,
+  useSceneStore,
+} from '@yourname/canvas-react'
 import { TopBar } from './app/components/TopBar'
-import { LeftPanel } from './app/components/LeftPanel'
-import { RightPanel } from './app/components/RightPanel'
-import { useToolStore } from './store/useToolStore'
-import { useSceneStore } from './store/useSceneStore'
-import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
-import type { ToolType } from './core/tools/Tool'
+import type { ToolType } from '@yourname/canvas-core'
 
 function App() {
   useKeyboardShortcuts()

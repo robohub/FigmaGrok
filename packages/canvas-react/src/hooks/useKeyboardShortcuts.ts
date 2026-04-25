@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useSceneStore } from '../store/useSceneStore'
 import { useToolStore } from '../store/useToolStore'
-import { DeleteNodesCommand } from '../core/commands/DeleteNodesCommand'
+import { DeleteNodesCommand } from '@yourname/canvas-core'
 
 /** Returns true when focus is inside a text-entry element — shortcuts should not fire. */
 function isTyping(): boolean {
@@ -35,7 +35,6 @@ export function useKeyboardShortcuts() {
 
       const isMod = e.metaKey || e.ctrlKey
 
-      // ── Undo / Redo (must check before single-key shortcuts) ──────────────
       if (isMod && e.key === 'z') {
         e.preventDefault()
         if (e.shiftKey) {
@@ -46,7 +45,6 @@ export function useKeyboardShortcuts() {
         return
       }
 
-      // Block remaining shortcuts when any modifier is held.
       if (isMod) return
 
       switch (e.key) {
@@ -78,7 +76,6 @@ export function useKeyboardShortcuts() {
 
         case 'Escape':
           useSceneStore.getState().clearSelection()
-          // Also return to select tool so the user isn't stuck in draw mode.
           useToolStore.getState().setTool('select')
           break
       }
